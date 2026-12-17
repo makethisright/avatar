@@ -1,0 +1,23 @@
+# MCP server exposing this box's shell, behind OAuth.
+# Settings come from the cyac credential avatar-env (KEY=value lines), read by
+# systemd as root before the service drops to ubuntu.
+[Unit]
+Description=avatar MCP shell server
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu
+Environment=HOME=/home/ubuntu
+Environment=AVATAR_LISTEN=0.0.0.0:8788
+EnvironmentFile=-/run/cyac/credentials/avatar-env
+EnvironmentFile=-/home/ubuntu/.config/avatar.env
+ExecStart=/usr/local/bin/avatar
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
