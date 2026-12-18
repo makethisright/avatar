@@ -68,6 +68,7 @@ func (t *Tools) bash(ctx context.Context, _ *mcp.CallToolRequest, in bashArgs) (
 
 	cmd := exec.CommandContext(ctx, "bash", "-lc", in.Command)
 	cmd.Dir = t.path(in.Cwd)
+	cmd.Env = filteredEnv(os.Environ())
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	// Run in its own process group so a timeout kills everything the command started.
@@ -189,6 +190,16 @@ func (t *Tools) path(p string) string {
 		return p
 	}
 	return filepath.Join(t.workDir, p)
+}
+
+func filteredEnv(environ []string) []string {
+	env := make([]string, 0, len(environ))
+	for _, kv := range environ {
+		if !strings.HasPrefix(kv, "AVATAR_") {
+			env = append(env, kv)
+		}
+	}
+	return env
 }
 
 func tail(b []byte, n int) string {

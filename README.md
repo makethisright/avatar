@@ -46,10 +46,9 @@ go build -o avatar ./cmd/avatar
 AVATAR_CLIENT_ID=... AVATAR_CLIENT_SECRET=... AVATAR_ALLOWED_USERS=octocat ./avatar
 ```
 
-The [Dockerfile](Dockerfile) builds a `cybuntu-minimal` image with `avatar.service` enabled. It declares:
+The [Dockerfile](Dockerfile) builds a `cybuntu-minimal` image with `avatar.service` enabled, listening on 8788. It declares the `cyac.nullvoid.space/credential.avatar-env` credential: `KEY=value` lines with the settings above. systemd reads it as root and starts avatar as `ubuntu`. Restart the service after changing it.
 
-- `cyac.nullvoid.space/expose.avatar=8788`
-- `cyac.nullvoid.space/credential.avatar-env`: `KEY=value` lines with the settings above. systemd reads it as root and starts avatar as `ubuntu`. Restart the service after changing it.
+The image does not expose the port itself. MCP clients cannot pass the cyac proxy's box-token check, so the port has to be published with `--public` through an edge node.
 
 ## Connecting clients
 
